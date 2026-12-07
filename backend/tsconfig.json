@@ -1,0 +1,48 @@
+
+{
+  "compilerOptions": {
+    // 컴파일 대상 JavaScript 버전
+    "target": "ES2022",
+
+    // 모듈 시스템 설정 (Node.js CommonJS / ESM 호환)
+    "module": "Node16",
+    "moduleResolution": "Node16",
+
+    // TypeScript 소스 파일 및 컴파일 결과물 경로
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    // Node.js 전역 객체 및 API 타입 정의 사용
+    "types": ["node"],
+
+    // 엄격한 타입 검사 활성화
+    "strict": true,
+
+    // CommonJS 모듈과 ES Module의 import 호환성 개선
+    "esModuleInterop": true,
+
+    // 파일 및 디렉터리 이름의 대소문자 일관성 검사
+    "forceConsistentCasingInFileNames": true,
+
+    // 외부 라이브러리의 타입 검사 생략
+    "skipLibCheck": true,
+
+    // 반환값이 없는 함수 경로가 있는지 검사
+    "noImplicitReturns": true,
+
+    // 사용하지 않는 지역 변수 검사
+    "noUnusedLocals": true,
+
+    // 사용하지 않는 함수 매개변수 검사
+    "noUnusedParameters": true,
+
+    // 디버깅을 위한 Source Map 파일 생성
+    "sourceMap": true
+  },
+
+  // 컴파일 대상 파일 지정
+  "include": ["src/**/*"],
+
+  // 컴파일 대상에서 제외할 디렉터리
+  "exclude": ["node_modules", "dist"]
+}

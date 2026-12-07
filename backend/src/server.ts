@@ -1,6 +1,6 @@
-const env = require('./config/env');
-const app = require('./app');
-const prisma = require('./config/prisma');
+import env from './config/env';
+import app from './app';
+import prisma from './config/prisma';
 
 const server = app.listen(env.PORT, () => {
   console.log(`Server is running on http://localhost:${env.PORT}`);
@@ -8,7 +8,7 @@ const server = app.listen(env.PORT, () => {
 
 let isShuttingDown = false;
 
-const shutdown = (signal, exitCode = 0) => {
+const shutdown = (signal: string, exitCode = 0): void => {
   if (isShuttingDown) return;
   isShuttingDown = true;
 
@@ -27,12 +27,12 @@ process.on('SIGTERM', () => shutdown('SIGTERM'));
 
 // 요청 흐름 밖(타이머, cron, 이벤트 콜백 등)에서 놓친 예외 처리
 // 프로세스 상태를 신뢰할 수 없으므로 로그를 남기고 정상 종료 절차를 밟는다.
-process.on('unhandledRejection', (reason) => {
+process.on('unhandledRejection', (reason: unknown) => {
   console.error('[unhandledRejection]', reason);
   shutdown('unhandledRejection', 1);
 });
 
-process.on('uncaughtException', (error) => {
+process.on('uncaughtException', (error: Error) => {
   console.error('[uncaughtException]', error);
   shutdown('uncaughtException', 1);
 });
