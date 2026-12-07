@@ -1,14 +1,15 @@
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
+import express from 'express';
+import type { Request, Response } from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
 
-const env = require('./config/env');
-const routes = require('./routes');
-const AppError = require('./errors/AppError');
-const { sendSuccess } = require('./utils/response');
-const errorHandler = require('./middlewares/error.middleware');
-const requestLogger = require('./middlewares/request-logger.middleware');
-const notFoundHandler = require('./middlewares/not-found.middleware');
+import env from './config/env';
+import routes from './routes';
+import AppError from './errors/AppError';
+import { sendSuccess } from './utils/response';
+import errorHandler from './middlewares/error.middleware';
+import requestLogger from './middlewares/request-logger.middleware';
+import notFoundHandler from './middlewares/not-found.middleware';
 
 const app = express();
 
@@ -27,7 +28,7 @@ app.use(requestLogger);
 app.use(express.static('public'));
 
 // 4. Root API
-app.get('/', (req, res) => {
+app.get('/', (_req: Request, res: Response) => {
   sendSuccess(res, null, { message: 'Welcome to the DevPulse API!' });
 });
 
@@ -36,7 +37,7 @@ app.use('/api', routes);
 
 // 테스트용 에러 발생 라우트 (개발 환경에서만 활성화)
 if (env.NODE_ENV !== 'production') {
-  app.use('/test', async (req, res) => {
+  app.use('/test', async (req: Request, res: Response): Promise<void> => {
     // query string으로 에러 종류 분기 테스트
     if (req.query.type === 'project-not-found') {
       throw new AppError('프로젝트를 찾을 수 없습니다.', 404, 'PROJECT_NOT_FOUND');
@@ -58,4 +59,4 @@ app.use(notFoundHandler);
 // 7. 공통 에러 처리
 app.use(errorHandler);
 
-module.exports = app;
+export default app;
