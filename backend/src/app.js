@@ -1,21 +1,42 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+
 const env = require('./config/env');
 const routes = require('./routes');
 const AppError = require('./errors/AppError');
+const { sendSuccess } = require('./utils/response');
 const errorHandler = require('./middlewares/error.middleware');
+const requestLogger = require('./middlewares/request-logger.middleware');
+const notFoundHandler = require('./middlewares/not-found.middleware');
 
 const app = express();
 
-app.use(cors({ origin: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()) }));
+// 1. 보안 및 공통 요청 처리
+app.use(helmet());
+app.use(cors({
+  origin: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()),
+}));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// API 라우터 연결
-app.use('/', routes);
+// 2. 요청 로깅
+app.use(requestLogger);
+
+// 3. 정적 파일 제공 (필요한 경우에만 유지)
+app.use(express.static('public'));
+
+// 4. Root API
+app.get('/', (req, res) => {
+  sendSuccess(res, null, { message: 'Welcome to the DevPulse API!' });
+});
+
+// 5. API Routes
+app.use('/api', routes);
 
 // 테스트용 에러 발생 라우트 (개발 환경에서만 활성화)
 if (env.NODE_ENV !== 'production') {
-  app.use('/test', (req, res) => {
+  app.use('/test', async (req, res) => {
     // query string으로 에러 종류 분기 테스트
     if (req.query.type === 'project-not-found') {
       throw new AppError('프로젝트를 찾을 수 없습니다.', 404, 'PROJECT_NOT_FOUND');
@@ -23,16 +44,18 @@ if (env.NODE_ENV !== 'production') {
     if (req.query.type === 'server-error') {
       throw new Error('데이터베이스 연결 실패 등 예상치 못한 에러!'); // 500 처리 확인용
     }
+    if (req.query.type === 'async-error') {
+      // async 핸들러의 reject도 Express 5가 errorHandler로 전달하는지 확인용
+      await Promise.reject(new AppError('외부 서비스 응답 없음', 503, 'ASYNC_FAILURE'));
+    }
     res.send('Test Router');
   });
 }
 
-// 존재하지 않는 경로 처리
-app.use((req, res, next) => {
-  next(new AppError('요청한 경로를 찾을 수 없습니다.', 404, 'ROUTE_NOT_FOUND'));
-});
+// 6. 404 처리
+app.use(notFoundHandler);
 
-// 공통 에러 핸들러 미들웨어 연결
+// 7. 공통 에러 처리
 app.use(errorHandler);
 
 module.exports = app;

@@ -1,8 +1,9 @@
+const { sendSuccess } = require('../utils/response');
+
 const getHealth = (req, res) => {
-  res.status(200).json({
-    status: 'success',
-    message: 'Hello world!',
-    timestamp: new Date().toISOString(),
+  sendSuccess(res, {
+    status: 'ok',
+    uptime: process.uptime(),
   });
 };
 
