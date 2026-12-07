@@ -36,13 +36,17 @@ app.use('/api', routes);
 
 // 테스트용 에러 발생 라우트 (개발 환경에서만 활성화)
 if (env.NODE_ENV !== 'production') {
-  app.use('/test', (req, res) => {
+  app.use('/test', async (req, res) => {
     // query string으로 에러 종류 분기 테스트
     if (req.query.type === 'project-not-found') {
       throw new AppError('프로젝트를 찾을 수 없습니다.', 404, 'PROJECT_NOT_FOUND');
     }
     if (req.query.type === 'server-error') {
       throw new Error('데이터베이스 연결 실패 등 예상치 못한 에러!'); // 500 처리 확인용
+    }
+    if (req.query.type === 'async-error') {
+      // async 핸들러의 reject도 Express 5가 errorHandler로 전달하는지 확인용
+      await Promise.reject(new AppError('외부 서비스 응답 없음', 503, 'ASYNC_FAILURE'));
     }
     res.send('Test Router');
   });
