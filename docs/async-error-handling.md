@@ -6,7 +6,7 @@
 |---|---|
 | 라우트 핸들러 / 미들웨어 (sync, async 모두) | `throw` 하면 Express 5가 `errorHandler`로 전달 |
 | 요청 흐름 밖 (타이머, cron, 이벤트 콜백, 백그라운드 작업) | 작업 단위로 직접 `try/catch` 후 로깅 |
-| 그래도 놓친 예외 | `server.js`의 `unhandledRejection` / `uncaughtException` → 로그 후 Graceful Shutdown |
+| 그래도 놓친 예외 | `server.ts`의 `unhandledRejection` / `uncaughtException` → 로그 후 Graceful Shutdown |
 
 ## 1. 요청 흐름 안: `throw`만 한다
 
@@ -54,7 +54,7 @@ cron.schedule('*/1 * * * *', async () => {
 
 ## 3. 최후 방어선: 프로세스 레벨 핸들러
 
-`server.js`에서 `unhandledRejection`, `uncaughtException`을 받아 로그를 남기고 `shutdown(..., 1)`으로 종료한다.
+`server.ts`에서 `unhandledRejection`, `uncaughtException`을 받아 로그를 남기고 `shutdown(..., 1)`으로 종료한다.
 
 - 이 시점의 프로세스 상태는 신뢰할 수 없으므로 계속 실행하지 않고, 재시작은 Docker / PM2 같은 프로세스 매니저에 맡긴다.
 - `shutdown`은 중복 호출을 무시하고, 10초 안에 끝나지 않으면 강제 종료한다.

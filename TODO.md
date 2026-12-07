@@ -52,12 +52,12 @@ Node.js 생태계를 중심으로 백엔드 시스템 설계부터 프론트엔�
 
 ## 1-2. TypeScript 적용
 
-- [ ] Backend JavaScript → TypeScript 전환
-- [ ] `tsconfig.json` 구성
-- [ ] Express Request / Response 타입 적용
-- [ ] DTO 및 도메인 타입 정의
-- [ ] 환경 변수 타입 관리
-- [ ] 개발 및 빌드 스크립트 구성
+- [x] Backend JavaScript → TypeScript 전환
+- [x] `tsconfig.json` 구성
+- [x] Express Request / Response 타입 적용
+- [x] DTO 및 도메인 타입 정의
+- [x] 환경 변수 타입 관리
+- [x] 개발 및 빌드 스크립트 구성
 
 ## 1-3. API 설계
 
