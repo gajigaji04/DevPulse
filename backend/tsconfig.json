@@ -36,12 +36,6 @@
     // 사용하지 않는 함수 매개변수 검사
     "noUnusedParameters": true,
 
-    // 기존 JavaScript 파일도 TypeScript 프로젝트에 포함
-    "allowJs": true,
-
-    // JavaScript 파일에 대한 타입 검사 비활성화
-    "checkJs": false,
-
     // 디버깅을 위한 Source Map 파일 생성
     "sourceMap": true
   },
