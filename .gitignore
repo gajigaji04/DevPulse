@@ -17,3 +17,23 @@ npm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
+
+# Claude Code (개인 AI 작업 설정)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Secrets / 인증서
+*.pem
+*.key
+*.p12
+*.crt
+secrets/
+
+# Test coverage
+coverage/
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/

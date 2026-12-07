@@ -1,27 +1,16 @@
-
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 
 const env = require('./config/env');
 const routes = require('./routes');
+const AppError = require('./errors/AppError');
+const { sendSuccess } = require('./utils/response');
 const errorHandler = require('./middlewares/error.middleware');
 const requestLogger = require('./middlewares/request-logger.middleware');
 const notFoundHandler = require('./middlewares/not-found.middleware');
 
 const app = express();
-
-// Root API
-app.get('/', (req, res) => {
-  res.status(200).json({
-    status: 'success',
-    message: 'Welcome to the DevPulse API!',
-    timestamp: new Date().toISOString(),
-  });
-});
-
-// API Routes
-app.use('/api', routes);
 
 // 1. 보안 및 공통 요청 처리
 app.use(helmet());
@@ -37,14 +26,13 @@ app.use(requestLogger);
 // 3. 정적 파일 제공 (필요한 경우에만 유지)
 app.use(express.static('public'));
 
-// 4. API Routes
+// 4. Root API
+app.get('/', (req, res) => {
+  sendSuccess(res, null, { message: 'Welcome to the DevPulse API!' });
+});
+
+// 5. API Routes
 app.use('/api', routes);
-
-// 5. 404 처리
-app.use(notFoundHandler);
-
-// 6. 공통 에러 처리
-app.use(errorHandler);
 
 // 테스트용 에러 발생 라우트 (개발 환경에서만 활성화)
 if (env.NODE_ENV !== 'production') {
@@ -60,16 +48,10 @@ if (env.NODE_ENV !== 'production') {
   });
 }
 
+// 6. 404 처리
+app.use(notFoundHandler);
 
-
-// 존재하지 않는 경로 처리
-app.use((req, res, next) => {
-  next(new AppError('요청한 경로를 찾을 수 없습니다.', 404, 'ROUTE_NOT_FOUND'));
-});
-
-
-
-// 공통 에러 핸들러 미들웨어 연결
+// 7. 공통 에러 처리
 app.use(errorHandler);
 
 module.exports = app;

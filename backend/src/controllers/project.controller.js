@@ -1,14 +1,10 @@
 const projectService = require('../services/project.service');
+const { sendSuccess } = require('../utils/response');
 
 const getAllProjects = async (req, res, next) => {
   try {
     const projects = await projectService.getAllProjects();
-
-    res.status(200).json({
-      status: 'success',
-      data: projects,
-      timestamp: new Date().toISOString(),
-    });
+    sendSuccess(res, projects);
   } catch (error) {
     next(error);
   }
@@ -19,12 +15,7 @@ const getProject = async (req, res, next) => {
 
   try {
     const project = await projectService.getProject(projectId);
-
-    res.status(200).json({
-      status: 'success',
-      data: project,
-      timestamp: new Date().toISOString(),
-    });
+    sendSuccess(res, project);
   } catch (error) {
     next(error);
   }
