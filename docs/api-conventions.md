@@ -235,6 +235,8 @@ DELETE /api/v1/projects/:projectId     # 삭제          204 / 404
 | `GET` | `/api/health` | 서버 상태 확인 |
 | `GET` | `/api/v1/projects` | 프로젝트 목록 (임시 데이터, `page`·`limit`·`sortBy`(`id`\|`name`)·`order`) |
 | `GET` | `/api/v1/projects/:projectId` | 프로젝트 상세 (임시 데이터) |
+| `GET` | `/api-docs` | Swagger UI (개발 환경 전용) |
+| `GET` | `/api-docs.json` | OpenAPI 3.0 명세 JSON (개발 환경 전용, 공통 응답 래퍼 없음) |
 | `ALL` | `/test?type=...` | 에러 처리 확인용 (개발 환경 전용, `/api` 밖) |
 
 ## 10. 알려진 규칙 위반 / 후속 과제

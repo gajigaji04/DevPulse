@@ -67,7 +67,7 @@ Node.js 생태계를 중심으로 백엔드 시스템 설계부터 프론트엔�
 - [x] 공통 에러 응답 규격
 - [x] 요청 데이터 검증 (Zod)
 - [x] 페이지네이션 및 정렬
-- [ ] API 문서 자동화 (OpenAPI / Swagger)
+- [x] API 문서 자동화 (OpenAPI / Swagger)
 
 # Phase 2. 데이터베이스 및 프로젝트 관리
 

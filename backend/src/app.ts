@@ -2,8 +2,10 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
 
 import env from './config/env';
+import createSwaggerSpec from './config/swagger';
 import routes from './routes';
 import AppError from './errors/AppError';
 import { sendSuccess } from './utils/response';
@@ -35,8 +37,20 @@ app.get('/', (_req: Request, res: Response) => {
 // 5. API Routes
 app.use('/api', routes);
 
-// 테스트용 에러 발생 라우트 (개발 환경에서만 활성화)
+// 개발 전용 라우트 (production에서는 등록하지 않음 → 404 ROUTE_NOT_FOUND)
 if (env.NODE_ENV !== 'production') {
+  // API 문서 (OpenAPI 3.x, src/config/swagger.ts)
+  // OpenAPI 명세는 외부 도구(Swagger UI, 코드 생성기 등)가 그대로 읽어야 하므로
+  // 공통 응답 래퍼(sendSuccess) 없이 원본 JSON으로 응답한다.
+  const swaggerSpec = createSwaggerSpec();
+  app.get('/api-docs.json', (_req: Request, res: Response) => {
+    res.json(swaggerSpec);
+  });
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+    customSiteTitle: 'DevPulse API Docs',
+  }));
+
+  // 테스트용 에러 발생 라우트
   app.use('/test', async (req: Request, res: Response): Promise<void> => {
     // query string으로 에러 종류 분기 테스트
     if (req.query.type === 'project-not-found') {
