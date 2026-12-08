@@ -13,7 +13,7 @@ export const getAllProjects = async (_req: Request, res: Response): Promise<void
 export const getProject = async (req: Request<ProjectParams>, res: Response): Promise<void> => {
   const { projectId } = req.params;
   // route param은 문자열이므로 도메인 타입(number)으로 변환
-  // TODO: 입력 검증(숫자가 아닌 값 → 400) 도입 시 이 위치에서 처리
+  // (양의 정수가 아닌 값은 라우트의 validate(projectIdSchema)에서 400으로 걸러짐)
   const project: ProjectResponse = await projectService.getProject(Number(projectId));
   sendSuccess(res, project);
 };
