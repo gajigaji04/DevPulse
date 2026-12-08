@@ -173,7 +173,7 @@ DELETE /api/v1/projects/:projectId     # 삭제          204 / 404
 | `EXTERNAL_TIMEOUT` | 504 | 외부 API Timeout |
 | `INTERNAL_SERVER_ERROR` | 500 | 예상 못 한 에러 (기본값) |
 
-## 6. 쿼리 파라미터 (예정: 1-3 페이지네이션 및 정렬)
+## 6. 쿼리 파라미터 (페이지네이션 및 정렬)
 
 목록 API는 아래 이름을 공통으로 사용한다.
 
@@ -181,8 +181,13 @@ DELETE /api/v1/projects/:projectId     # 삭제          204 / 404
 |---|---|---|
 | `page` | `page=1` | 1부터 시작, 기본값 1 |
 | `limit` | `limit=20` | 페이지 크기, 기본값 20, 최대 100 |
-| `sort` | `sort=-createdAt` | 정렬 필드, `-` 접두사는 내림차순 |
-| 필드명 | `status=down` | 필터 조건 |
+| `sortBy` | `sortBy=name` | 정렬 필드. 리소스별 허용 목록(enum)만 가능, 기본값 `id` |
+| `order` | `order=desc` | `asc` \| `desc`, 기본값 `asc` |
+| 필드명 | `status=down` | 필터 조건 (예정) |
+
+- 검증은 `schemas/<domain>.schema.ts`의 `query`에 정의한다. 범위를 벗어난 값(`page=0`, `limit=101`, 허용 안 된 `sortBy`)은 400 `VALIDATION_ERROR`.
+- 존재하지 않는 페이지(`page`가 `totalPages`보다 큼)는 에러가 아니라 빈 `data` + `meta`로 응답한다.
+- `sortBy`를 허용 목록으로 제한하는 이유: 임의 필드 정렬을 막고, DB 도입 후 인덱스 없는 컬럼 정렬을 방지.
 
 페이지네이션 응답은 `data`에 목록, `meta`에 페이지 정보를 담는다.
 새 응답 형식을 따로 만들지 않고 공통 응답 타입을 확장한다.
@@ -196,7 +201,7 @@ DELETE /api/v1/projects/:projectId     # 삭제          204 / 404
 {
   "status": "success",
   "data": [ ... ],
-  "meta": { "page": 1, "limit": 20, "total": 57, "totalPages": 3 },
+  "meta": { "page": 1, "limit": 20, "totalItems": 57, "totalPages": 3, "hasNext": true, "hasPrevious": false },
   "timestamp": "2026-12-08T09:00:00.000Z"
 }
 ```
@@ -228,7 +233,7 @@ DELETE /api/v1/projects/:projectId     # 삭제          204 / 404
 | `GET` | `/` | 루트 환영 메시지 |
 | `GET` | `/api` | API 환영 메시지 |
 | `GET` | `/api/health` | 서버 상태 확인 |
-| `GET` | `/api/v1/projects` | 프로젝트 목록 (임시 데이터) |
+| `GET` | `/api/v1/projects` | 프로젝트 목록 (임시 데이터, `page`·`limit`·`sortBy`(`id`\|`name`)·`order`) |
 | `GET` | `/api/v1/projects/:projectId` | 프로젝트 상세 (임시 데이터) |
 | `ALL` | `/test?type=...` | 에러 처리 확인용 (개발 환경 전용, `/api` 밖) |
 
