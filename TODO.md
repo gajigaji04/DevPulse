@@ -61,13 +61,13 @@ Node.js 생태계를 중심으로 백엔드 시스템 설계부터 프론트엔�
 
 ## 1-3. API 설계
 
-- [ ] RESTful API 규칙 정리
-- [ ] API 버전 관리 (`/api/v1`)
+- [x] RESTful API 규칙 정리
+- [x] API 버전 관리 (`/api/v1`)
 - [x] 공통 성공 응답 규격
 - [x] 공통 에러 응답 규격
-- [ ] 요청 데이터 검증 (Zod)
-- [ ] 페이지네이션 및 정렬
-- [ ] API 문서 자동화 (OpenAPI / Swagger)
+- [x] 요청 데이터 검증 (Zod)
+- [x] 페이지네이션 및 정렬
+- [x] API 문서 자동화 (OpenAPI / Swagger)
 
 # Phase 2. 데이터베이스 및 프로젝트 관리
 

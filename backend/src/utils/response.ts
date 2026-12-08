@@ -3,18 +3,19 @@ import type { SuccessOptions, SuccessResponse } from '../types/api.types';
 
 /**
  * 공통 성공 응답 유틸리티
- * 형식: { status: 'success', data, message?, timestamp }
+ * 형식: { status: 'success', data, message?, meta?, timestamp }
  * (실패 응답은 AppError + error.middleware에서 처리)
  */
 export const sendSuccess = <T>(
   res: Response,
   data: T | null = null,
-  { statusCode = 200, message }: SuccessOptions = {},
+  { statusCode = 200, message, meta }: SuccessOptions = {},
 ): Response => {
   const body: SuccessResponse<T | null> = {
     status: 'success',
     data,
     ...(message ? { message } : {}),
+    ...(meta ? { meta } : {}),
     timestamp: new Date().toISOString(),
   };
 
