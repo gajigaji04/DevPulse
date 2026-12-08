@@ -10,7 +10,7 @@ export interface Project {
 }
 
 // ── 요청 DTO ────────────────────────────────────────
-/** GET /api/projects/:projectId 경로 파라미터 (Express route param은 항상 문자열) */
+/** GET /api/v1/projects/:projectId 경로 파라미터 (Express route param은 항상 문자열) */
 export interface ProjectParams {
   projectId: string;
 }

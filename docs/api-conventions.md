@@ -2,13 +2,13 @@
 
 DevPulse 백엔드 API를 추가·수정할 때 따르는 기본 규칙이다.
 응답 형식과 에러 처리는 이미 코드로 고정된 규칙(`utils/response.ts`, `errors/AppError.ts`, `middlewares/error.middleware.ts`)을 기준으로 정리했고,
-아직 구현되지 않은 항목(버전 관리, Zod 검증, 페이지네이션)은 **예정**으로 표시한다.
+아직 구현되지 않은 항목(Zod 검증, 페이지네이션)은 **예정**으로 표시한다.
 
 ## 요약
 
 | 항목 | 규칙 |
 |---|---|
-| 기본 경로 | `/api` 하위 (예정: `/api/v1`) |
+| 기본 경로 | `/api/v1` 하위 (헬스체크만 `/api/health` 고정) |
 | 리소스 이름 | 복수형 명사, 소문자 kebab-case (`/projects`, `/monitor-targets`) |
 | 행위 표현 | URL이 아닌 HTTP Method로 표현 |
 | 식별자 | 경로 파라미터 (`/projects/:projectId`) |
@@ -26,21 +26,21 @@ DevPulse 백엔드 API를 추가·수정할 때 따르는 기본 규칙이다.
 URL은 "무엇을"만 나타내고, "어떻게"는 HTTP Method가 표현한다.
 
 ```
-✅ GET    /api/projects
-✅ POST   /api/projects
-❌ GET    /api/getProjects
-❌ POST   /api/project/create
+✅ GET    /api/v1/projects
+✅ POST   /api/v1/projects
+❌ GET    /api/v1/getProjects
+❌ POST   /api/v1/project/create
 ```
 
 - 소문자 + kebab-case를 사용한다. (`/monitor-targets` ⭕, `/monitorTargets` ❌, `/monitor_targets` ❌)
-- 끝에 `/`를 붙이지 않는다. (`/api/projects/` ❌)
-- 파일 확장자를 붙이지 않는다. (`/api/projects.json` ❌)
+- 끝에 `/`를 붙이지 않는다. (`/api/v1/projects/` ❌)
+- 파일 확장자를 붙이지 않는다. (`/api/v1/projects.json` ❌)
 
 ### 1-2. 식별자는 경로 파라미터, 조건은 쿼리 스트링
 
 ```
-GET /api/projects/1                       # 특정 리소스 하나
-GET /api/projects?status=active           # 조건에 맞는 목록
+GET /api/v1/projects/1                       # 특정 리소스 하나
+GET /api/v1/projects?status=active           # 조건에 맞는 목록
 ```
 
 - 경로 파라미터 이름은 `<리소스>Id` 형식으로 쓴다. (`:projectId`, `:targetId`)
@@ -51,10 +51,10 @@ GET /api/projects?status=active           # 조건에 맞는 목록
 소유 관계가 명확한 경우에만 중첩하고, 그 이상은 쿼리 스트링이나 최상위 리소스로 분리한다.
 
 ```
-✅ GET /api/projects/1/commits                    # 프로젝트 1의 커밋 목록
-✅ GET /api/projects/1/branches
-❌ GET /api/projects/1/repositories/3/commits/abc/files
-✅ GET /api/commits/abc                           # 단건은 최상위 리소스로 접근
+✅ GET /api/v1/projects/1/commits                    # 프로젝트 1의 커밋 목록
+✅ GET /api/v1/projects/1/branches
+❌ GET /api/v1/projects/1/repositories/3/commits/abc/files
+✅ GET /api/v1/commits/abc                           # 단건은 최상위 리소스로 접근
 ```
 
 ### 1-4. CRUD로 표현하기 어려운 동작
@@ -62,8 +62,8 @@ GET /api/projects?status=active           # 조건에 맞는 목록
 동작 자체를 하위 리소스(명사)로 보거나, 불가피하면 동사형 하위 경로를 `POST`로 둔다.
 
 ```
-POST /api/projects/1/sync                 # GitHub 데이터 동기화 실행
-POST /api/monitor-targets/3/checks        # 즉시 점검 실행 (점검 결과 리소스 생성)
+POST /api/v1/projects/1/sync                 # GitHub 데이터 동기화 실행
+POST /api/v1/monitor-targets/3/checks        # 즉시 점검 실행 (점검 결과 리소스 생성)
 ```
 
 ## 2. HTTP Method
@@ -84,11 +84,11 @@ POST /api/monitor-targets/3/checks        # 즉시 점검 실행 (점검 결과 
 ### 예시: 프로젝트 API (Phase 2-2 예정)
 
 ```
-GET    /api/projects                # 목록 조회      200
-GET    /api/projects/:projectId     # 상세 조회      200 / 404
-POST   /api/projects                # 등록          201 / 400 / 409
-PATCH  /api/projects/:projectId     # 수정          200 / 400 / 404
-DELETE /api/projects/:projectId     # 삭제          204 / 404
+GET    /api/v1/projects                # 목록 조회      200
+GET    /api/v1/projects/:projectId     # 상세 조회      200 / 404
+POST   /api/v1/projects                # 등록          201 / 400 / 409
+PATCH  /api/v1/projects/:projectId     # 수정          200 / 400 / 404
+DELETE /api/v1/projects/:projectId     # 삭제          204 / 404
 ```
 
 ## 3. 응답 형식
@@ -141,7 +141,7 @@ DELETE /api/projects/:projectId     # 삭제          204 / 404
 | 코드 | 의미 | 사용 예 |
 |---|---|---|
 | 200 OK | 조회·수정 성공 | `GET`, `PATCH` |
-| 201 Created | 생성 성공 | `POST /api/projects` |
+| 201 Created | 생성 성공 | `POST /api/v1/projects` |
 | 202 Accepted | 요청은 받았고 처리는 비동기로 진행 | 동기화·점검을 Queue로 넘길 때 (Phase 8 예정) |
 | 204 No Content | 성공, 응답 Body 없음 | `DELETE` |
 | 400 Bad Request | 요청 형식·값 오류 | 잘못된 JSON, 필수값 누락, 검증 실패 |
@@ -201,9 +201,13 @@ DELETE /api/projects/:projectId     # 삭제          204 / 404
 }
 ```
 
-## 7. 버전 관리 (예정: 1-3 API 버전 관리)
+## 7. 버전 관리
 
 - URL 경로에 메이저 버전을 둔다: `/api/v1/projects`
+- 라우터 구조: `app.ts`(`/api`) → `routes/index.ts`(`/`, `/health`, `/v1` 마운트) → `routes/v1/index.ts`(리소스 마운트) → `routes/v1/<resource>.routes.ts`
+  - 새 리소스는 `routes/v1/<resource>.routes.ts`를 만들고 `routes/v1/index.ts`에 `router.use('/<resources>', ...)`로 등록한다.
+  - v2가 필요해지면 `routes/v2/`를 만들어 `routes/index.ts`에 `/v2`로 마운트한다. 컨트롤러·서비스는 버전 간 재사용 가능.
+- 버전 없는 `/api/projects` 경로는 제공하지 않는다 (404 `ROUTE_NOT_FOUND`).
 - 하위 호환이 깨지는 변경(필드 삭제·이름 변경, 응답 구조 변경)만 새 버전을 만든다.
 - 필드 추가처럼 호환되는 변경은 같은 버전에서 진행한다.
 - `/api/health`는 버전 없이 고정 경로로 유지한다.
@@ -215,7 +219,7 @@ DELETE /api/projects/:projectId     # 삭제          204 / 404
 - `params`, `query`, `body`는 외부 입력이므로 `unknown`으로 보고 컨트롤러 진입 전에 검증한다.
 - 검증 실패는 400 + `VALIDATION_ERROR`로 응답한다.
 - 숫자 id 파라미터에 숫자가 아닌 값이 오면 400으로 처리한다.
-  (현재 `/api/projects/abc`는 `id: null`로 응답됨 → Zod 도입 시 수정)
+  (현재 `/api/v1/projects/abc`는 `id: null`로 응답됨 → Zod 도입 시 수정)
 
 ## 9. 현재 API 목록
 
@@ -224,8 +228,8 @@ DELETE /api/projects/:projectId     # 삭제          204 / 404
 | `GET` | `/` | 루트 환영 메시지 |
 | `GET` | `/api` | API 환영 메시지 |
 | `GET` | `/api/health` | 서버 상태 확인 |
-| `GET` | `/api/projects` | 프로젝트 목록 (임시 데이터) |
-| `GET` | `/api/projects/:projectId` | 프로젝트 상세 (임시 데이터) |
+| `GET` | `/api/v1/projects` | 프로젝트 목록 (임시 데이터) |
+| `GET` | `/api/v1/projects/:projectId` | 프로젝트 상세 (임시 데이터) |
 | `ALL` | `/test?type=...` | 에러 처리 확인용 (개발 환경 전용, `/api` 밖) |
 
 ## 10. 알려진 규칙 위반 / 후속 과제
